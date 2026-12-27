@@ -231,6 +231,30 @@ footer{color:var(--muted);font-size:13.5px;text-align:center;margin-top:26px;lin
 .install-steps b{color:#23405c}
 @media(max-width:560px){ .menu-chars svg{height:96px} .char-card svg{height:112px} .menu-card{padding:12px 14px 14px} }
 
+
+/* ---------- skins / maps / save ---------- */
+.menu-btn.skins{background:#c9a7eb}
+.menu-btn.maps{background:#8fd18b}
+.menu-btn.savebtn{background:#7ec3e8}
+.menu-btn.loadbtn{background:#ffd97a}
+#menuOverlay .btn-row .menu-btn{font-size:16px;padding:9px 6px;letter-spacing:.02em}
+#menuOverlay .menu-chars svg{height:52px}
+#menuOverlay .menu-btn.exit{font-size:15px;padding:8px 14px}
+.skin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 4px;text-align:left}
+.skin-card .swatches{display:flex;gap:5px;margin:4px 0 2px}
+.skin-card .swatches i{width:20px;height:20px;border-radius:50%;border:2.5px solid #23405c;display:block}
+.skin-card.equipped{border-color:#3f9e4d;background:#e9f7e4;box-shadow:0 4px 0 #3f9e4d}
+.skin-card.cant{opacity:.62}
+.map-card .map-icon{display:block;font-size:34px;line-height:1.1}
+.map-card.selected{border-color:#3f9e4d;background:#e9f7e4;box-shadow:0 4px 0 #3f9e4d}
+.save-box{background:#fff;border:3px solid #a8cfe0;border-radius:18px;padding:12px 14px;margin:10px 0;text-align:left}
+.save-box h3{margin:0 0 4px;font-size:17px;font-weight:900;color:#23405c}
+.save-box p{margin:0;font-size:14px;line-height:1.5;color:#41617e}
+.save-box p b{color:#23405c}
+.confirm-box{background:#fff2d9;border:3px solid #f2a541;border-radius:18px;padding:12px 14px;margin:10px 0;text-align:left}
+.confirm-box p{margin:0 0 4px;font-size:15px;font-weight:800;color:#23405c;line-height:1.45}
+.text-btn{background:none;border:0;color:#b23330;font-weight:900;font-size:14px;padding:8px 4px;text-decoration:underline}
+
 /* ---------- Full-screen app ---------- */
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;width:100%;padding:0;background:#bfe8f5}
@@ -321,11 +345,21 @@ body{position:fixed;inset:0;width:100%;padding:0;background:#bfe8f5}
               <svg><use href="#charTati"/></svg><svg><use href="#charSera"/></svg>
             </div>
             <h2>Tati &amp; Sera</h2>
-            <p>Pirații pufuleților, în bucătărie. Adunați bunătăți, fugiți de vasele murdare!</p>
+            <p>Pirații pufuleților: bucătărie, curte, living și plajă. Fugiți de vasele murdare!</p>
             <div class="coins-pill" id="menuCoins">🪙 0 monede</div>
             <button class="menu-btn start" id="menuStartBtn" type="button">▶ START</button>
-            <button class="menu-btn shop" id="menuShopBtn" type="button">🛒 SHOP</button>
-            <button class="menu-btn options" id="menuOptionsBtn" type="button">⚙ OPȚIUNI</button>
+            <div class="btn-row">
+              <button class="menu-btn shop" id="menuShopBtn" type="button">🛒 SHOP</button>
+              <button class="menu-btn skins" id="menuSkinsBtn" type="button">👕 SKIN-URI</button>
+            </div>
+            <div class="btn-row">
+              <button class="menu-btn maps" id="menuMapsBtn" type="button">🗺️ MAPE</button>
+              <button class="menu-btn options" id="menuOptionsBtn" type="button">⚙ OPȚIUNI</button>
+            </div>
+            <div class="btn-row">
+              <button class="menu-btn savebtn" id="menuSaveBtn" type="button">💾 SAVE</button>
+              <button class="menu-btn loadbtn" id="menuLoadBtn" type="button">📂 LOAD</button>
+            </div>
             <button class="menu-btn exit" id="menuExitBtn" type="button">✕ EXIT</button>
           </div>
         </div>
@@ -378,6 +412,56 @@ body{position:fixed;inset:0;width:100%;padding:0;background:#bfe8f5}
           </div>
         </div>
 
+
+        <div class="overlay" id="skinsOverlay" hidden>
+          <div class="menu-card">
+            <h2>👕 Skin-uri</h2>
+            <div class="coins-pill" id="skinsCoins">🪙 0 monede</div>
+            <p>Cumperi o dată, rămâne al tău. Apeși pe skin ca să-l echipezi.</p>
+            <button class="menu-btn options small" id="skinsBackBtn" type="button">← Înapoi la meniu</button>
+            <h3 class="shop-h">🧔 Skin-uri Tati</h3>
+            <div class="skin-grid" id="skinTatiList"></div>
+            <h3 class="shop-h">👧 Skin-uri Sera</h3>
+            <div class="skin-grid" id="skinSeraList"></div>
+          </div>
+        </div>
+
+        <div class="overlay" id="mapsOverlay" hidden>
+          <div class="menu-card">
+            <h2>🗺️ Mape</h2>
+            <p id="mapsNote">Alege mapa pentru următorul nivel. Altfel, fiecare nivel își are mapa lui.</p>
+            <div class="level-grid" id="mapGrid"></div>
+            <button class="menu-btn options" id="mapsBackBtn" type="button">← Înapoi la meniu</button>
+          </div>
+        </div>
+
+        <div class="overlay" id="saveOverlay" hidden>
+          <div class="menu-card">
+            <h2>💾 Save / Load</h2>
+            <div class="save-box">
+              <h3>🔄 Autosave</h3>
+              <p id="autosaveInfo"></p>
+            </div>
+            <div class="save-box">
+              <h3>💾 Save manual</h3>
+              <p id="manualSaveInfo"></p>
+              <button class="text-btn" id="deleteManualBtn" type="button" hidden>Șterge save-ul manual</button>
+            </div>
+            <div class="confirm-box" id="saveConfirmBox" hidden>
+              <p id="saveConfirmText"></p>
+              <div class="btn-row">
+                <button class="menu-btn start small" id="saveConfirmYesBtn" type="button">Da, sigur</button>
+                <button class="menu-btn exit small" id="saveConfirmNoBtn" type="button">Anulează</button>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="menu-btn savebtn" id="saveManualBtn" type="button">💾 SALVEAZĂ</button>
+              <button class="menu-btn loadbtn" id="loadManualBtn" type="button">📂 ÎNCARCĂ</button>
+            </div>
+            <button class="menu-btn options small" id="saveBackBtn" type="button">← Înapoi la meniu</button>
+          </div>
+        </div>
+
         <div class="overlay" id="optionsOverlay" hidden>
           <div class="menu-card">
             <h2>Opțiuni</h2>
@@ -411,7 +495,7 @@ body{position:fixed;inset:0;width:100%;padding:0;background:#bfe8f5}
           <div class="menu-card">
             <h2>Cum e făcut jocul 🎮</h2>
             <ol class="install-steps">
-              <li><b>Scena și camera</b> — lumea 3D (bucătăria, Tati, Sera) filmată de o cameră.</li>
+              <li><b>Scena și camera</b> — lumea 3D (mapele, Tati, Sera) filmată de o cameră.</li>
               <li><b>Obiecte</b> — fiecare lucru e o formă (sferă, cub) cu un material colorat.</li>
               <li><b>Lumină și umbre</b> — un „soare” dă volum personajelor.</li>
               <li><b>Mișcare</b> — joystickul mută personajul: poziție + direcție × viteză.</li>
@@ -522,25 +606,150 @@ var lamp=new THREE.PointLight(0xffc37a,0,30); lamp.position.set(0,9,0); scene.ad
 function mat(color,rough,metal){ return new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.75:rough,metalness:metal||0}); }
 function shadowed(m){ m.castShadow=true; m.receiveShadow=true; return m; }
 
-/* ---------- arena: kitchen island ---------- */
-function checkerTexture(){
+/* ---------- maps: kitchen, garden, living room, beach ---------- */
+var MAPS=[
+  {id:'bucatarie',name:'Bucătărie',icon:'🍳',desc:'Chiuveta, blatul și muntele de vase.',
+   sky:0xbfe8f5,floorA:'#fff3d6',floorB:'#f7cfa5',rim:0xe8a87c,ground:0x9fd8a8,
+   sun:0xfff2d8,hemiSky:0xfff6e0,hemiGround:0xf2c9a0,lamp:0},
+  {id:'curte',name:'Curte / Grădină',icon:'🌳',desc:'Iarbă, copaci, flori și picnic.',
+   sky:0xa8ddff,floorA:'#b8e6a0',floorB:'#8fd18b',rim:0x8a5a33,ground:0x5da85f,
+   sun:0xfff2d8,hemiSky:0xfff6e0,hemiGround:0x7fae4c,lamp:0},
+  {id:'living',name:'Living',icon:'🛋️',desc:'Canapea, televizor și covor moale.',
+   sky:0xf2d5ae,floorA:'#e8c39a',floorB:'#d9a06b',rim:0xb5654d,ground:0xc98a5e,
+   sun:0xffe0b3,hemiSky:0xfff0d6,hemiGround:0xc98a5e,lamp:0.9},
+  {id:'plaja',name:'Plajă',icon:'🏖️',desc:'Nisip, umbrele, mingi și castele.',
+   sky:0x8fd8f2,floorA:'#ffe9b0',floorB:'#f7d98b',rim:0x2e9db8,ground:0x3aa7c9,
+   sun:0xfff6d8,hemiSky:0xfff6e0,hemiGround:0xf7d98b,lamp:0}
+];
+var mapById={}; MAPS.forEach(function(m){ mapById[m.id]=m; });
+var currentMapId='bucatarie';
+var obstacles=[];
+var MAP_OBSTACLES={}, MAP_GROUPS={};
+MAPS.forEach(function(m){
+  MAP_OBSTACLES[m.id]=[];
+  var g=new THREE.Group(); g.visible=false; scene.add(g); MAP_GROUPS[m.id]=g;
+});
+function checkerTexture(a,b){
   var c=document.createElement('canvas'); c.width=c.height=256;
   var g=c.getContext('2d');
-  for(var y=0;y<4;y++)for(var x=0;x<4;x++){ g.fillStyle=((x+y)%2)?'#fff3d6':'#f7cfa5'; g.fillRect(x*64,y*64,64,64); }
+  for(var y=0;y<4;y++)for(var x=0;x<4;x++){ g.fillStyle=((x+y)%2)?a:b; g.fillRect(x*64,y*64,64,64); }
   g.strokeStyle='rgba(0,0,0,.12)'; for(var i=0;i<=4;i++){ g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,256);g.stroke(); g.beginPath();g.moveTo(0,i*64);g.lineTo(256,i*64);g.stroke(); }
   var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(7,7); return t;
 }
-var floor=new THREE.Mesh(new THREE.CircleGeometry(ARENA_R+1.6,48),
-  new THREE.MeshStandardMaterial({map:checkerTexture(),roughness:0.85}));
+var floorMat=new THREE.MeshStandardMaterial({map:checkerTexture('#fff3d6','#f7cfa5'),roughness:0.85});
+var floor=new THREE.Mesh(new THREE.CircleGeometry(ARENA_R+1.6,48),floorMat);
 floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
-
-var rim=new THREE.Mesh(new THREE.TorusGeometry(ARENA_R+1.6,0.42,12,64),mat(0xe8a87c,0.9));
+var rimMat=mat(0xe8a87c,0.9);
+var rim=new THREE.Mesh(new THREE.TorusGeometry(ARENA_R+1.6,0.42,12,64),rimMat);
 rim.rotation.x=Math.PI/2; rim.position.y=0.1; shadowed(rim); scene.add(rim);
-
-var sea=new THREE.Mesh(new THREE.CircleGeometry(60,40),mat(0x9fd8a8,0.95));
+var seaMat=mat(0x9fd8a8,0.95);
+var sea=new THREE.Mesh(new THREE.CircleGeometry(60,40),seaMat);
 sea.rotation.x=-Math.PI/2; sea.position.y=-0.55; scene.add(sea);
 
-/* counter + sink at the back */
+function setMapVisual(id){
+  var m=mapById[id]||MAPS[0];
+  currentMapId=m.id;
+  scene.background.setHex(m.sky);
+  scene.fog.color.setHex(m.sky);
+  var oldTex=floorMat.map;
+  floorMat.map=checkerTexture(m.floorA,m.floorB);
+  floorMat.needsUpdate=true;
+  if(oldTex&&oldTex.dispose) oldTex.dispose();
+  rimMat.color.setHex(m.rim);
+  seaMat.color.setHex(m.ground);
+  sun.color.setHex(m.sun);
+  hemi.color.setHex(m.hemiSky);
+  hemi.groundColor.setHex(m.hemiGround);
+  lamp.intensity=m.lamp||0;
+  MAPS.forEach(function(mm){ MAP_GROUPS[mm.id].visible=(mm.id===m.id); });
+  obstacles=MAP_OBSTACLES[m.id];
+  /* keep collectibles/hazards out of the new map's obstacles */
+  if(typeof items!=='undefined'&&items&&typeof player!=='undefined'&&player){
+    items.forEach(function(it){ var p=randomPos(3.5); it.mesh.position.set(p.x,1,p.z); });
+  }
+  if(typeof dishes!=='undefined'&&dishes&&typeof player!=='undefined'&&player){
+    dishes.forEach(function(d){ var p=randomPos(7); d.mesh.position.set(p.x,0.55,p.z); });
+  }
+}
+
+/* generic prop builders (group + obstacle list per map) */
+function addCrate(group,obs,x,z,s,rot,body,band){
+  var g=new THREE.Group();
+  var box=shadowed(new THREE.Mesh(new THREE.BoxGeometry(s,s,s),mat(body||0xecc39a,0.95))); box.position.y=s/2; g.add(box);
+  var bd=shadowed(new THREE.Mesh(new THREE.BoxGeometry(s+0.06,s*0.18,s+0.06),mat(band||0xd9a06b,0.95))); bd.position.y=s/2; g.add(bd);
+  g.position.set(x,0,z); g.rotation.y=rot; group.add(g);
+  obs.push({x:x,z:z,r:s*0.72});
+}
+function addBarrel(group,obs,x,z,color){
+  var b=shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.95,1.9,18),mat(color||0xdba87e,0.95)));
+  b.position.set(x,0.95,z); group.add(b);
+  [0.45,1.45].forEach(function(y){
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(0.92,0.07,8,24),mat(0x3c3c3c,0.5,0.6));
+    ring.rotation.x=Math.PI/2; ring.position.set(x,y,z); group.add(ring);
+  });
+  obs.push({x:x,z:z,r:1.05});
+}
+function addPlant(group,obs,x,z,potColor,leafColor){
+  var pot=shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.8,0.6,1.1,14),mat(potColor||0xf2a488,0.95)));
+  pot.position.set(x,0.55,z); group.add(pot);
+  for(var i=0;i<6;i++){
+    var leaf=shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.32,2.6,8),mat(leafColor||0x7fc98f,0.95)));
+    var a=i/6*Math.PI*2;
+    leaf.position.set(x+Math.cos(a)*0.55,2.2,z+Math.sin(a)*0.55);
+    leaf.rotation.set(Math.sin(a)*0.65,0,-Math.cos(a)*0.65);
+    group.add(leaf);
+  }
+  obs.push({x:x,z:z,r:0.95});
+}
+function addTree(group,obs,x,z,s){
+  var trunk=shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.32*s,0.45*s,2.6*s,12),mat(0x8a5a33,0.95)));
+  trunk.position.set(x,1.3*s,z); group.add(trunk);
+  [[0,3.4,0,1.5],[-0.9,2.8,0.3,1.05],[0.9,2.9,-0.3,1.1],[0.2,4.2,-0.2,1.0]].forEach(function(t){
+    var fol=shadowed(new THREE.Mesh(new THREE.SphereGeometry(t[3]*s,18,14),mat(0x4f9e57,0.95)));
+    fol.position.set(x+t[0]*s,t[1]*s,z+t[2]*s); group.add(fol);
+  });
+  obs.push({x:x,z:z,r:0.85*s});
+}
+function addBush(group,obs,x,z,color){
+  var b=shadowed(new THREE.Mesh(new THREE.SphereGeometry(1.05,16,12),mat(color||0x5da85f,0.95)));
+  b.scale.set(1.15,0.75,1); b.position.set(x,0.62,z); group.add(b);
+  obs.push({x:x,z:z,r:1.0});
+}
+function addBall(group,obs,x,z,color){
+  var ball=shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.78,20,14),mat(color,0.6)));
+  ball.position.set(x,0.78,z); group.add(ball);
+  var stripe=new THREE.Mesh(new THREE.TorusGeometry(0.78,0.1,8,26),mat(0xffffff,0.6));
+  stripe.rotation.x=Math.PI/2.6; stripe.position.set(x,0.78,z); group.add(stripe);
+  obs.push({x:x,z:z,r:0.9});
+}
+function addUmbrella(group,obs,x,z,color){
+  var g=new THREE.Group();
+  var pole=shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,3.4,10),mat(0xffffff,0.7)));
+  pole.position.y=1.7; g.add(pole);
+  var canopy=shadowed(new THREE.Mesh(new THREE.ConeGeometry(2.1,0.85,18),mat(color,0.85)));
+  canopy.position.y=3.35; g.add(canopy);
+  var tip=shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),mat(0xffffff,0.7)));
+  tip.position.y=3.85; g.add(tip);
+  g.position.set(x,0,z); g.rotation.z=0.14; group.add(g);
+  obs.push({x:x,z:z,r:0.7});
+}
+function addFlat(group,x,z,w,d,rot,color,y){
+  var m=new THREE.Mesh(new THREE.BoxGeometry(w,0.07,d),mat(color,0.95));
+  m.position.set(x,y||0.04,z); m.rotation.y=rot||0; m.receiveShadow=true; group.add(m); return m;
+}
+function addClouds(group){
+  [[-11,9.5,-20,1.6],[2,11,-23,2.1],[12,9,-20,1.4]].forEach(function(c){
+    var g=new THREE.Group();
+    [[0,0,0,1],[1.1,-0.15,0,0.75],[-1.1,-0.2,0,0.7]].forEach(function(t){
+      var puff=new THREE.Mesh(new THREE.SphereGeometry(t[3]*c[3],16,12),mat(0xffffff,1));
+      puff.scale.y=0.62; puff.position.set(t[0]*c[3],t[1]*c[3],t[2]); g.add(puff);
+    });
+    g.position.set(c[0],c[1],c[2]); group.add(g);
+  });
+}
+
+/* --- kitchen props --- */
+var kitchenG=MAP_GROUPS.bucatarie, kitchenObs=MAP_OBSTACLES.bucatarie;
 var counter=new THREE.Group();
 var counterBody=shadowed(new THREE.Mesh(new THREE.BoxGeometry(16,2.6,3),mat(0xa8d8c8,0.9)));
 counterBody.position.y=1.3; counter.add(counterBody);
@@ -555,12 +764,10 @@ var faucetCurve=new THREE.CatmullRomCurve3([
   new THREE.Vector3(-3.4,4.9,-0.3),new THREE.Vector3(-3.4,4.3,0.1)]);
 var faucet=shadowed(new THREE.Mesh(new THREE.TubeGeometry(faucetCurve,20,0.13,10),mat(0xd7dee2,0.25,0.85)));
 counter.add(faucet);
-/* plates drying on the counter */
 for(var pi=0;pi<4;pi++){
   var plate=shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.6,0.14,24),mat(0xf4f1e6,0.35)));
   plate.position.set(2.2+pi*1.7,3.05,-0.6); plate.rotation.z=0.5; counter.add(plate);
 }
-/* shelf with jars */
 var shelf=shadowed(new THREE.Mesh(new THREE.BoxGeometry(11,0.3,1.6),mat(0xe0aa7e,0.9)));
 shelf.position.set(1.5,6.4,-1.1); counter.add(shelf);
 var jarColors=[0xf2b33d,0xf28b82,0x8fd18b,0xfdf0d5,0xf2a7bb];
@@ -571,43 +778,153 @@ for(var ji=0;ji<5;ji++){
   lid.position.set(-2.6+ji*2.05,7.9,-1.1); counter.add(lid);
 }
 counter.position.set(0,0,-ARENA_R-0.6);
-scene.add(counter);
+kitchenG.add(counter);
+addCrate(kitchenG,kitchenObs,-8.5,-4,2.2,0.4);
+addCrate(kitchenG,kitchenObs,8.8,-5.5,2.6,-0.3);
+addCrate(kitchenG,kitchenObs,9.5,4.5,2,0.9);
+addCrate(kitchenG,kitchenObs,-9.5,5,1.8,0.2);
+addBarrel(kitchenG,kitchenObs,-5.5,8.5);
+addBarrel(kitchenG,kitchenObs,5.8,9);
+addBarrel(kitchenG,kitchenObs,0,-10.5);
+addPlant(kitchenG,kitchenObs,-12,-9);
+addPlant(kitchenG,kitchenObs,12,-9.5);
+addPlant(kitchenG,kitchenObs,-12.5,2);
+addPlant(kitchenG,kitchenObs,12.5,1);
 
-/* crates + barrels (obstacles) */
-var obstacles=[];
-function addCrate(x,z,s,rot){
-  var g=new THREE.Group();
-  var box=shadowed(new THREE.Mesh(new THREE.BoxGeometry(s,s,s),mat(0xecc39a,0.95))); box.position.y=s/2; g.add(box);
-  var band=shadowed(new THREE.Mesh(new THREE.BoxGeometry(s+0.06,s*0.18,s+0.06),mat(0xd9a06b,0.95))); band.position.y=s/2; g.add(band);
-  g.position.set(x,0,z); g.rotation.y=rot; scene.add(g);
-  obstacles.push({x:x,z:z,r:s*0.72});
+/* --- garden props --- */
+var gardenG=MAP_GROUPS.curte, gardenObs=MAP_OBSTACLES.curte;
+addClouds(gardenG);
+for(var fi=-7;fi<=7;fi++){
+  var post=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.32,2.1,0.18),mat(0xffffff,0.9)));
+  post.position.set(fi*2,1.05,-13.7); gardenG.add(post);
 }
-function addBarrel(x,z){
-  var b=shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.95,1.9,18),mat(0xdba87e,0.95)));
-  b.position.set(x,0.95,z); scene.add(b);
-  [0.45,1.45].forEach(function(y){
-    var ring=new THREE.Mesh(new THREE.TorusGeometry(0.92,0.07,8,24),mat(0x3c3c3c,0.5,0.6));
-    ring.rotation.x=Math.PI/2; ring.position.set(x,y,z); scene.add(ring);
+[0.65,1.55].forEach(function(y){
+  var rail=shadowed(new THREE.Mesh(new THREE.BoxGeometry(29,0.24,0.14),mat(0xfdf0d5,0.9)));
+  rail.position.set(0,y,-13.62); gardenG.add(rail);
+});
+addTree(gardenG,gardenObs,-11,-9,1.15);
+addTree(gardenG,gardenObs,11,-9.5,1.0);
+addTree(gardenG,gardenObs,-12.5,3.5,0.9);
+addBush(gardenG,gardenObs,8.5,-4.5);
+addBush(gardenG,gardenObs,-8,-3.5,0x4f9e57);
+addBush(gardenG,gardenObs,10.5,5.5);
+addCrate(gardenG,gardenObs,5.5,8.5,1.9,0.5,0xd9a06b,0x8a5a33);
+addBarrel(gardenG,gardenObs,-6,9,0xa9764f);
+addPlant(gardenG,gardenObs,12.5,0.5,0xd64541,0x3f9e4d);
+addPlant(gardenG,gardenObs,-4,-10.5,0xf2a541,0x3f9e4d);
+addFlat(gardenG,-4.5,4.5,4.6,3.4,0.35,0xd64541);
+addFlat(gardenG,-4.5,4.5,4.6,0.7,0.35,0xffffff,0.09);
+addFlat(gardenG,-4.5,4.5,0.7,3.4,0.35,0xffffff,0.09);
+var flowerColors=[0xf2a7bb,0xffd23f,0xffffff,0x9b5de5,0xf28b82];
+for(var fl=0;fl<30;fl++){
+  var fx=-12.5+((fl*4.73)%25), fz=-11.5+((fl*6.31)%23);
+  if(Math.hypot(fx,fz)>13.4) continue;
+  var stem=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.5,6),mat(0x3f9e4d,0.95));
+  stem.position.set(fx,0.25,fz); gardenG.add(stem);
+  var headF=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,8),mat(flowerColors[fl%5],0.9));
+  headF.position.set(fx,0.56,fz); gardenG.add(headF);
+}
+
+/* --- living room props --- */
+var livingG=MAP_GROUPS.living, livingObs=MAP_OBSTACLES.living;
+var wall=shadowed(new THREE.Mesh(new THREE.BoxGeometry(30,10,0.5),mat(0xf7e3c2,0.95)));
+wall.position.set(0,5,-15.2); livingG.add(wall);
+var tvStand=shadowed(new THREE.Mesh(new THREE.BoxGeometry(7.6,1.5,1.3),mat(0x8a5a33,0.9)));
+tvStand.position.set(-1.5,0.75,-13.4); livingG.add(tvStand);
+var tv=shadowed(new THREE.Mesh(new THREE.BoxGeometry(6,3.4,0.28),mat(0x26221f,0.4)));
+tv.position.set(-1.5,3.6,-13.9); livingG.add(tv);
+var tvScreen=new THREE.Mesh(new THREE.BoxGeometry(5.5,2.95,0.06),
+  new THREE.MeshStandardMaterial({color:0x7ec3e8,emissive:0x2e86ab,emissiveIntensity:0.55,roughness:0.3}));
+tvScreen.position.set(-1.5,3.6,-13.72); livingG.add(tvScreen);
+var rug=new THREE.Mesh(new THREE.CircleGeometry(4.8,36),mat(0xf2a7bb,0.98));
+rug.rotation.x=-Math.PI/2; rug.position.set(0,0.03,0.5); rug.receiveShadow=true; livingG.add(rug);
+var rugIn=new THREE.Mesh(new THREE.CircleGeometry(3.4,36),mat(0xfff3d6,0.98));
+rugIn.rotation.x=-Math.PI/2; rugIn.position.set(0,0.05,0.5); rugIn.receiveShadow=true; livingG.add(rugIn);
+function addSofa(x,z,rot,color,cushion,scale){
+  var g=new THREE.Group(); var s=scale||1;
+  var base=shadowed(new THREE.Mesh(new THREE.BoxGeometry(4.6*s,1.1*s,2*s),mat(color,0.95)));
+  base.position.y=0.75*s; g.add(base);
+  var back=shadowed(new THREE.Mesh(new THREE.BoxGeometry(4.6*s,1.7*s,0.6*s),mat(color,0.95)));
+  back.position.set(0,1.55*s,-0.8*s); g.add(back);
+  [-1,1].forEach(function(sd){
+    var armS=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.65*s,1.1*s,2*s),mat(color,0.95)));
+    armS.position.set(sd*2.15*s,1.25*s,0); g.add(armS);
+    var cush=shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.7*s,0.35*s,1.6*s),mat(cushion,0.95)));
+    cush.position.set(sd*1.05*s,1.42*s,0.1*s); g.add(cush);
   });
-  obstacles.push({x:x,z:z,r:1.05});
+  g.position.set(x,0,z); g.rotation.y=rot; livingG.add(g);
+  livingObs.push({x:x,z:z,r:2.35*s});
 }
-addCrate(-8.5,-4,2.2,0.4); addCrate(8.8,-5.5,2.6,-0.3); addCrate(9.5,4.5,2,0.9);
-addCrate(-9.5,5,1.8,0.2); addBarrel(-5.5,8.5); addBarrel(5.8,9); addBarrel(0,-10.5);
+addSofa(-7.5,-3.5,0.55,0x5b7fd4,0xf2a7bb,1);
+addSofa(8.8,-2.5,-0.65,0xf2a541,0xfff3d6,0.62);
+var table=shadowed(new THREE.Mesh(new THREE.BoxGeometry(3.6,0.35,1.9),mat(0xa9764f,0.9)));
+table.position.set(0,0.85,-5.5); livingG.add(table);
+[[-1.55,-0.75],[1.55,-0.75],[-1.55,0.75],[1.55,0.75]].forEach(function(t){
+  var legT=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.22,0.75,0.22),mat(0x8a5a33,0.9)));
+  legT.position.set(t[0],0.38,-5.5+t[1]); livingG.add(legT);
+});
+var bookOnTable=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.9,0.16,0.65),mat(0xd64541,0.85)));
+bookOnTable.position.set(-0.7,1.12,-5.5); bookOnTable.rotation.y=0.4; livingG.add(bookOnTable);
+livingObs.push({x:0,z:-5.5,r:1.75});
+var shelfUnit=shadowed(new THREE.Mesh(new THREE.BoxGeometry(3.2,5.4,0.9),mat(0x8a5a33,0.9)));
+shelfUnit.position.set(9.8,2.7,-13.2); livingG.add(shelfUnit);
+var bookColors=[0xd64541,0x2e86ab,0xf2b33d,0x5da85f,0x9b5de5,0xef6f9c];
+for(var bk=0;bk<18;bk++){
+  var book=shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.34,0.95,0.55),mat(bookColors[bk%6],0.85)));
+  book.position.set(8.75+(bk%6)*0.42,1.15+Math.floor(bk/6)*1.55,-12.72); livingG.add(book);
+}
+livingObs.push({x:9.8,z:-12.6,r:1.5});
+var lampPole=shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.13,3.4,10),mat(0x5b4632,0.8)));
+lampPole.position.set(-11.5,1.7,6); livingG.add(lampPole);
+var lampShade=shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.85,1.0,18),
+  new THREE.MeshStandardMaterial({color:0xffd97a,emissive:0xf2a541,emissiveIntensity:0.5,roughness:0.9})));
+lampShade.position.set(-11.5,3.7,6); livingG.add(lampShade);
+livingObs.push({x:-11.5,z:6,r:0.65});
+addPlant(livingG,livingObs,11.5,6.5,0x2e86ab,0x4f9e57);
+addCrate(livingG,livingObs,-9.5,10,1.9,0.3,0xf2a7bb,0xd64541);
+addBall(livingG,livingObs,8.5,9.5,0x9b5de5);
 
-/* palm-ish planters for depth */
-function addPlant(x,z){
-  var pot=shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.8,0.6,1.1,14),mat(0xf2a488,0.95)));
-  pot.position.set(x,0.55,z); scene.add(pot);
-  for(var i=0;i<6;i++){
-    var leaf=shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.32,2.6,8),mat(0x7fc98f,0.95)));
-    var a=i/6*Math.PI*2;
-    leaf.position.set(x+Math.cos(a)*0.55,2.2,z+Math.sin(a)*0.55);
-    leaf.rotation.set(Math.sin(a)*0.65,0,-Math.cos(a)*0.65);
-    scene.add(leaf);
-  }
-  obstacles.push({x:x,z:z,r:0.95});
+/* --- beach props --- */
+var beachG=MAP_GROUPS.plaja, beachObs=MAP_OBSTACLES.plaja;
+addClouds(beachG);
+var beachSun=new THREE.Mesh(new THREE.SphereGeometry(1.7,20,14),
+  new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xf2a541,emissiveIntensity:0.8,roughness:1}));
+beachSun.position.set(-13,9,-21); beachG.add(beachSun);
+addUmbrella(beachG,beachObs,-8,-5,0xd64541);
+addUmbrella(beachG,beachObs,8.5,-6,0x2e9db8);
+addUmbrella(beachG,beachObs,-9.5,6.5,0xf2b33d);
+addPlant(beachG,beachObs,-12,-9.5,0xf7d98b,0x3f9e4d);
+addPlant(beachG,beachObs,12,-9.5,0xf7d98b,0x3f9e4d);
+addPlant(beachG,beachObs,12.5,3,0xf7d98b,0x3f9e4d);
+addBall(beachG,beachObs,4.5,-8.5,0xf2a7bb);
+addBall(beachG,beachObs,-4,9.5,0x2e9db8);
+function addSandCastle(x,z,s){
+  var g=new THREE.Group();
+  var baseC=shadowed(new THREE.Mesh(new THREE.BoxGeometry(2.2*s,1.1*s,2.2*s),mat(0xecc98a,0.98)));
+  baseC.position.y=0.55*s; g.add(baseC);
+  [[-0.85,-0.85],[0.85,-0.85],[0,0.6]].forEach(function(t,i){
+    var tower=shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.42*s,0.5*s,(i===2?1.9:1.4)*s,14),mat(0xf2d79b,0.98)));
+    tower.position.set(t[0]*s,(i===2?1.45:1.15)*s,t[1]*s); g.add(tower);
+    var roofC=shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.55*s,0.6*s,14),mat(i===2?0xd64541:0xe8b96a,0.95)));
+    roofC.position.set(t[0]*s,(i===2?2.7:2.15)*s,t[1]*s); g.add(roofC);
+  });
+  g.position.set(x,0,z); beachG.add(g);
+  beachObs.push({x:x,z:z,r:1.45*s});
 }
-addPlant(-12,-9); addPlant(12,-9.5); addPlant(-12.5,2); addPlant(12.5,1);
+addSandCastle(7.5,7,1);
+addSandCastle(-6,-9.5,0.8);
+addCrate(beachG,beachObs,-11,-1,1.8,0.4,0x2e9db8,0xffffff);
+addFlat(beachG,-3,3,3.8,1.9,0.5,0x7ec3e8);
+addFlat(beachG,-3,3,3.8,0.45,0.5,0xffffff,0.09);
+addFlat(beachG,6.5,0.5,3.8,1.9,-0.4,0xf2a7bb);
+addFlat(beachG,6.5,0.5,3.8,0.45,-0.4,0xffffff,0.09);
+for(var sh=0;sh<22;sh++){
+  var sx=-12+((sh*5.17)%24), sz=-11+((sh*7.03)%22);
+  if(Math.hypot(sx,sz)>13.4) continue;
+  var shell=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8),mat(sh%2?0xffffff:0xf6c9d4,0.9));
+  shell.scale.y=0.45; shell.position.set(sx,0.09,sz); beachG.add(shell);
+}
+setMapVisual('bucatarie');
 
 /* ---------- characters: Tati + Sera ---------- */
 function makeLabel(text,bg){
@@ -786,10 +1103,29 @@ function buildSera(){
   return g;
 }
 
+function collectSkinMats(charGroup,colorMap){
+  var out=[], seen={};
+  charGroup.traverse(function(o){
+    if(!o.isMesh||!o.material||!o.material.color) return;
+    var hex=o.material.color.getHex();
+    var part=colorMap[String(hex)];
+    if(!part) return;
+    if(hex===0xffffff&&o.position.y>1.8) return; /* eyes/glints stay white */
+    var key=o.material.uuid+'|'+part;
+    if(seen[key]) return;
+    seen[key]=true;
+    out.push({mat:o.material,part:part});
+  });
+  return out;
+}
 var dad=buildDad(), sera=buildSera();
 dad.position.set(-0.95,0,6); dad.rotation.y=Math.PI;
 sera.position.set(0.95,0,6.5); sera.rotation.y=Math.PI;
 scene.add(dad); scene.add(sera);
+var SKIN_MATS={
+  tati:collectSkinMats(dad,{0x2b2b30:'shirt',0x8fb6d9:'pants',0x7ba3c7:'pants',0xd64541:'accent',0xffffff:'shoe'}),
+  sera:collectSkinMats(sera,{0xffffff:'shirt',0xd64541:'accent',0x5b7fd4:'pants',0xf2a7bb:'shoe'})
+};
 
 /* accessories (bought in the shop, toggled visible) */
 var ACC_MESH={};
@@ -987,12 +1323,12 @@ function sndEnd(){ [523,659,784,1046].forEach(function(f,i){ playTone(f,0.28,'tr
 
 /* ---------- levels, coins, shop, saved progress ---------- */
 var LEVELS=[
-  {name:'Chiuveta de dimineață',goal:120,time:60,dishes:3,dishSpeed:0.85},
-  {name:'Prânzul haotic',goal:180,time:60,dishes:4,dishSpeed:1.0},
-  {name:'Vasele se răzbună',goal:240,time:55,dishes:5,dishSpeed:1.15},
-  {name:'Shaorma King',goal:300,time:55,dishes:5,dishSpeed:1.32},
-  {name:'Furtuna din bucătărie',goal:370,time:50,dishes:6,dishSpeed:1.48},
-  {name:'Finala: muntele de vase',goal:450,time:50,dishes:7,dishSpeed:1.68}
+  {name:'Chiuveta de dimineață',map:'bucatarie',goal:120,time:60,dishes:3,dishSpeed:0.85},
+  {name:'Prânzul haotic',map:'curte',goal:180,time:60,dishes:4,dishSpeed:1.0},
+  {name:'Vasele se răzbună',map:'living',goal:240,time:55,dishes:5,dishSpeed:1.15},
+  {name:'Shaorma King',map:'plaja',goal:300,time:55,dishes:5,dishSpeed:1.32},
+  {name:'Furtuna din bucătărie',map:'curte',goal:370,time:50,dishes:6,dishSpeed:1.48},
+  {name:'Finala: muntele de vase',map:'bucatarie',goal:450,time:50,dishes:7,dishSpeed:1.68}
 ];
 var UPGRADES=[
   {id:'viteza',icon:'👟',name:'Viteză',desc:'+8% viteză de mișcare, pe nivel',max:5,costs:[30,45,65,90,120]},
@@ -1011,19 +1347,23 @@ var ACCESSORIES=[
   {id:'aripi',who:'Sera',icon:'🦋',name:'Aripi de fluture',cost:90}
 ];
 var SAVE_KEY='tati-sera-3d-v1';
-var save={coins:0,unlocked:0,stars:{},upgrades:{},owned:{},equipped:{},best:0};
+var save={coins:0,unlocked:0,stars:{},upgrades:{},owned:{},equipped:{},best:0,skinsOwned:{},skinTati:'tati-clasic',skinSera:'sera-clasic',map:'bucatarie',mapManual:false,character:'tati',autosavedAt:0};
 try{
   var rawSave=window.localStorage.getItem(SAVE_KEY);
   if(rawSave){ var parsed=JSON.parse(rawSave);
     Object.keys(save).forEach(function(k){ if(parsed[k]!==undefined) save[k]=parsed[k]; }); }
 }catch(e){}
-function persist(){ try{ window.localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){} }
+function persist(){
+  save.autosavedAt=Date.now();
+  if(typeof selectedIsDad!=='undefined') save.character=selectedIsDad?'tati':'sera';
+  try{ window.localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){}
+}
 function upg(id){ return save.upgrades[id]||0; }
 var currentLevel=Math.min(save.unlocked,LEVELS.length-1);
 var runCoins=0, shieldCharges=0, shopReturn='menuOverlay';
 function updateCoinsUI(){
   var txt='🪙 '+save.coins+' monede';
-  ['menuCoins','levelCoins','shopCoins'].forEach(function(id){
+  ['menuCoins','levelCoins','shopCoins','skinsCoins'].forEach(function(id){
     var el=document.getElementById(id); if(el) el.textContent=txt; });
 }
 function starsHtml(n){
@@ -1038,14 +1378,16 @@ function renderLevels(){
     btn.className='level-card'+(i===currentLevel?' current':'')+(locked?' locked':'');
     btn.innerHTML='<span class="lv-num">'+(locked?'🔒 ':'')+'Nivelul '+(i+1)+'</span>'+
       '<span class="lv-name">'+lv.name+'</span>'+
-      '<span class="lv-meta">Țintă '+lv.goal+' puncte · '+(lv.time+upg('timp')*5)+'s · '+lv.dishes+' vase murdare</span>'+
+      '<span class="lv-meta">'+mapById[lv.map].icon+' '+mapById[lv.map].name+' · Țintă '+lv.goal+' · '+(lv.time+upg('timp')*5)+'s · '+lv.dishes+' vase</span>'+
       '<span class="lv-stars">'+starsHtml(save.stars[i]||0)+'</span>';
     btn.addEventListener('click',function(){
       ensureAudio();
       if(locked){ showToast('Termină nivelul '+i+' ca să-l deblochezi! 🔒',true); playTone(220,0.18,'sawtooth',0.1); return; }
-      currentLevel=i; renderLevels(); updateHud();
-      document.getElementById('selectLevelInfo').innerHTML=
-        'Nivelul '+(i+1)+': <b>'+lv.name+'</b> — fă cel puțin <b>'+lv.goal+' puncte</b> în '+(lv.time+upg('timp')*5)+' secunde.';
+      currentLevel=i;
+      if(!save.mapManual){ save.map=lv.map; }
+      setMapVisual(save.map); persist();
+      renderLevels(); updateHud();
+      document.getElementById('selectLevelInfo').innerHTML=levelInfoHtml(i);
       playTone(740,0.12,'triangle',0.13);
       showOverlay('selectOverlay');
     });
@@ -1107,6 +1449,244 @@ function setDishCount(n){
   while(dishes.length>n){ var d=dishes.pop(); scene.remove(d.mesh); }
 }
 
+
+/* ---------- skins ---------- */
+var SKINS=[
+  {id:'tati-clasic',who:'tati',name:'Clasic',icon:'🖤',cost:0,colors:{shirt:0x2b2b30,pants:0x8fb6d9,accent:0xd64541,shoe:0xffffff}},
+  {id:'tati-rosu',who:'tati',name:'Rocker roșu',icon:'🤘',cost:80,colors:{shirt:0xd64541,pants:0x2b2b30,accent:0xffd23f,shoe:0x2b2b30}},
+  {id:'tati-albastru',who:'tati',name:'Albastru cool',icon:'💙',cost:80,colors:{shirt:0x2e86ab,pants:0xf2a541,accent:0xffffff,shoe:0xffffff}},
+  {id:'tati-verde',who:'tati',name:'Verde skater',icon:'🛹',cost:120,colors:{shirt:0x3f9e4d,pants:0x5b4632,accent:0xffd23f,shoe:0xffffff}},
+  {id:'tati-mov',who:'tati',name:'Mov party',icon:'🪩',cost:160,colors:{shirt:0x7b2fbf,pants:0x2b2b30,accent:0xf2a7bb,shoe:0xffd23f}},
+  {id:'tati-auriu',who:'tati',name:'Auriu VIP',icon:'👑',cost:250,colors:{shirt:0xf2b33d,pants:0x26221f,accent:0xd64541,shoe:0xffffff}},
+  {id:'sera-clasic',who:'sera',name:'Clasic',icon:'❤️',cost:0,colors:{shirt:0xffffff,pants:0x5b7fd4,accent:0xd64541,shoe:0xf2a7bb}},
+  {id:'sera-roz',who:'sera',name:'Roz prințesă',icon:'🌸',cost:80,colors:{shirt:0xf2a7bb,pants:0xf7c8d8,accent:0xffffff,shoe:0xd64541}},
+  {id:'sera-cer',who:'sera',name:'Albastru cer',icon:'☁️',cost:80,colors:{shirt:0x7ec3e8,pants:0x2e86ab,accent:0xffffff,shoe:0xffd23f}},
+  {id:'sera-soare',who:'sera',name:'Galben soare',icon:'☀️',cost:120,colors:{shirt:0xffd23f,pants:0x3f9e4d,accent:0xf28c28,shoe:0xd64541}},
+  {id:'sera-mov',who:'sera',name:'Mov magic',icon:'🦄',cost:160,colors:{shirt:0x9b5de5,pants:0x3a2a6b,accent:0xf2a7bb,shoe:0xffd23f}},
+  {id:'sera-menta',who:'sera',name:'Mentă fresh',icon:'🍬',cost:200,colors:{shirt:0x8fd8c8,pants:0xffffff,accent:0x2e86ab,shoe:0xf2a7bb}}
+];
+var skinById={}; SKINS.forEach(function(sk){ skinById[sk.id]=sk; });
+function hexCss(n){ return '#'+('000000'+n.toString(16)).slice(-6); }
+function skinOwned(sk){ return sk.cost===0||!!save.skinsOwned[sk.id]; }
+function equippedSkinId(who){ return who==='tati'?save.skinTati:save.skinSera; }
+function applySkins(){
+  ['tati','sera'].forEach(function(who){
+    var sk=skinById[equippedSkinId(who)]||SKINS[who==='tati'?0:6];
+    SKIN_MATS[who].forEach(function(e){
+      if(sk.colors[e.part]!==undefined) e.mat.color.setHex(sk.colors[e.part]);
+    });
+  });
+}
+function renderSkins(){
+  ['tati','sera'].forEach(function(who){
+    var grid=document.getElementById(who==='tati'?'skinTatiList':'skinSeraList');
+    grid.innerHTML='';
+    SKINS.filter(function(sk){ return sk.who===who; }).forEach(function(sk){
+      var owned=skinOwned(sk), eq=equippedSkinId(who)===sk.id;
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.className='level-card skin-card'+(eq?' equipped':'')+(!owned&&save.coins<sk.cost?' cant':'');
+      btn.innerHTML='<span class="lv-name">'+sk.icon+' '+sk.name+'</span>'+
+        '<span class="swatches"><i style="background:'+hexCss(sk.colors.shirt)+'"></i>'+
+        '<i style="background:'+hexCss(sk.colors.pants)+'"></i>'+
+        '<i style="background:'+hexCss(sk.colors.accent)+'"></i></span>'+
+        '<span class="lv-meta">'+(eq?'✓ Echipat':owned?'Apasă ca să-l echipezi':'🪙 '+sk.cost+' monede')+'</span>';
+      btn.addEventListener('click',function(){
+        ensureAudio();
+        if(!owned){
+          if(save.coins<sk.cost){
+            showToast('Îți mai trebuie '+(sk.cost-save.coins)+' monede pentru '+sk.name+' 🪙',true);
+            playTone(220,0.18,'sawtooth',0.1); return;
+          }
+          save.coins-=sk.cost; save.skinsOwned[sk.id]=true;
+          showToast(sk.icon+' Skin nou: '+sk.name+'!');
+          sndShawarma();
+        } else if(!eq){
+          playTone(880,0.12,'triangle',0.13);
+          showToast(sk.icon+' '+sk.name+' echipat!');
+        }
+        if(who==='tati') save.skinTati=sk.id; else save.skinSera=sk.id;
+        persist(); applySkins(); renderSkins(); updateCoinsUI();
+      });
+      grid.appendChild(btn);
+    });
+  });
+  updateCoinsUI();
+}
+
+/* ---------- maps menu ---------- */
+function levelInfoHtml(i){
+  var lv=LEVELS[i], m=mapById[save.map]||mapById[lv.map];
+  return 'Nivelul '+(i+1)+': <b>'+lv.name+'</b> · '+m.icon+' <b>'+m.name+'</b>'+
+    (save.mapManual?' (mapa aleasă de tine)':'')+
+    '<br>Fă cel puțin <b>'+lv.goal+' puncte</b> în '+(lv.time+upg('timp')*5)+' secunde.';
+}
+function renderMaps(){
+  var grid=document.getElementById('mapGrid'); grid.innerHTML='';
+  MAPS.forEach(function(m){
+    var lvls=[];
+    LEVELS.forEach(function(lv,i){ if(lv.map===m.id) lvls.push(i+1); });
+    var selected=save.map===m.id;
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='level-card map-card'+(selected?' selected':'');
+    btn.innerHTML='<span class="map-icon">'+m.icon+'</span>'+
+      '<span class="lv-name">'+m.name+'</span>'+
+      '<span class="lv-meta">'+m.desc+'</span>'+
+      '<span class="lv-meta">Nivele: '+lvls.join(', ')+'</span>'+
+      '<span class="lv-meta"><b>'+(selected?(save.mapManual?'✓ Aleasă pentru următorul nivel':'✓ Mapa curentă'):'Apasă ca s-o alegi')+'</b></span>';
+    btn.addEventListener('click',function(){
+      ensureAudio();
+      save.map=m.id; save.mapManual=true;
+      setMapVisual(m.id); persist(); renderMaps(); updateHud();
+      showToast(m.icon+' Mapa aleasă: '+m.name+'!');
+      playTone(740,0.12,'triangle',0.13); playTone(1108,0.14,'triangle',0.12,0.08);
+    });
+    grid.appendChild(btn);
+  });
+  document.getElementById('mapsNote').textContent=save.mapManual?
+    'Mapa aleasă de tine se folosește la următorul nivel, apoi nivelele își reiau mapele lor.':
+    'Alege mapa pentru următorul nivel. Altfel, fiecare nivel își are mapa lui.';
+}
+
+/* ---------- save / load (manual slot + autosave) ---------- */
+var MANUAL_KEY='tati-sera-3d-manual-v1';
+var pendingConfirm=null;
+function totalStars(starsObj){
+  var n=0; Object.keys(starsObj||{}).forEach(function(k){ n+=starsObj[k]||0; }); return n;
+}
+function fmtDate(ts){
+  if(!ts) return '—';
+  try{
+    return new Date(ts).toLocaleString('ro-RO',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  }catch(e){ return new Date(ts).toLocaleString(); }
+}
+function progressSummary(s){
+  var m=mapById[s.map]||MAPS[0];
+  return '🪙 <b>'+(s.coins||0)+' monede</b> · Nivel deblocat: <b>'+((s.unlocked||0)+1)+'</b>'+
+    ' · ⭐ <b>'+totalStars(s.stars)+'</b> · Scor maxim: <b>'+(s.best||0)+'</b>'+
+    '<br>'+m.icon+' '+m.name+' · '+(s.character==='sera'?'👧 Sera':'🧔 Tati')+
+    ' · Skin Tati: <b>'+((skinById[s.skinTati]||{}).name||'Clasic')+'</b>'+
+    ' · Skin Sera: <b>'+((skinById[s.skinSera]||{}).name||'Clasic')+'</b>';
+}
+function readManualSlot(){
+  try{
+    var raw=window.localStorage.getItem(MANUAL_KEY);
+    return raw?JSON.parse(raw):null;
+  }catch(e){ return null; }
+}
+function makeSnapshot(){
+  var data=JSON.parse(JSON.stringify(save));
+  data.character=(typeof activeIsDad!=='undefined'&&!activeIsDad)?'sera':'tati';
+  return {
+    version:2,
+    savedAt:Date.now(),
+    score:save.best||0,
+    currentLevel:currentLevel,
+    selectedIsDad:data.character!=='sera',
+    data:data
+  };
+}
+function renderSavePanel(){
+  document.getElementById('autosaveInfo').innerHTML=
+    (save.autosavedAt?'Salvat automat: <b>'+fmtDate(save.autosavedAt)+'</b><br>':'Progresul se salvează automat după fiecare nivel și cumpărătură.<br>')+
+    progressSummary(save);
+  var slot=readManualSlot();
+  document.getElementById('manualSaveInfo').innerHTML=slot?
+    'Salvat: <b>'+fmtDate(slot.savedAt)+'</b> · Scor maxim: <b>'+(slot.score||0)+'</b><br>'+progressSummary(slot.data||{}):
+    'Niciun save manual încă. Apasă <b>SALVEAZĂ</b> ca să-ți păstrezi progresul aici.';
+  document.getElementById('loadManualBtn').disabled=!slot;
+  document.getElementById('loadManualBtn').style.opacity=slot?'1':'0.55';
+  document.getElementById('deleteManualBtn').hidden=!slot;
+  document.getElementById('saveConfirmBox').hidden=true;
+  pendingConfirm=null;
+}
+function askConfirm(action,text){
+  pendingConfirm=action;
+  document.getElementById('saveConfirmText').textContent=text;
+  document.getElementById('saveConfirmBox').hidden=false;
+}
+function doManualSave(){
+  var snap=makeSnapshot();
+  try{ window.localStorage.setItem(MANUAL_KEY,JSON.stringify(snap)); }catch(e){}
+  renderSavePanel();
+  showToast('💾 Salvat! '+fmtDate(snap.savedAt));
+  sndShawarma();
+}
+function doManualLoad(){
+  var slot=readManualSlot();
+  if(!slot||!slot.data) return;
+  var defaults={coins:0,unlocked:0,stars:{},upgrades:{},owned:{},equipped:{},best:0,
+    skinsOwned:{},skinTati:'tati-clasic',skinSera:'sera-clasic',map:'bucatarie',
+    mapManual:false,character:'tati',autosavedAt:0};
+  Object.keys(save).forEach(function(k){ delete save[k]; });
+  Object.keys(defaults).forEach(function(k){ save[k]=defaults[k]; });
+  Object.keys(slot.data).forEach(function(k){ save[k]=slot.data[k]; });
+  currentLevel=Math.max(0,Math.min(slot.currentLevel||0,LEVELS.length-1));
+  if(currentLevel>save.unlocked) currentLevel=save.unlocked;
+  best=save.best||0;
+  state='idle';
+  setChosen(save.character!=='sera');
+  applyAccessories(); applySkins(); setMapVisual(save.map);
+  renderLevels(); renderShop(); renderSkins(); renderMaps();
+  updateCoinsUI(); updateHud(); persist(); renderSavePanel();
+  showOverlay('menuOverlay');
+  showToast('📂 Save încărcat din '+fmtDate(slot.savedAt)+'!');
+  sndEnd();
+}
+document.getElementById('menuSkinsBtn').addEventListener('click',function(){
+  ensureAudio(); playTone(880,0.12,'triangle',0.13); renderSkins(); showOverlay('skinsOverlay');
+});
+document.getElementById('skinsBackBtn').addEventListener('click',function(){ showOverlay('menuOverlay'); });
+document.getElementById('menuMapsBtn').addEventListener('click',function(){
+  ensureAudio(); playTone(740,0.12,'triangle',0.13); renderMaps(); showOverlay('mapsOverlay');
+});
+document.getElementById('mapsBackBtn').addEventListener('click',function(){ showOverlay('menuOverlay'); });
+function openSavePanel(){ ensureAudio(); renderSavePanel(); showOverlay('saveOverlay'); }
+document.getElementById('menuSaveBtn').addEventListener('click',function(){
+  playTone(880,0.12,'triangle',0.13); openSavePanel();
+});
+document.getElementById('menuLoadBtn').addEventListener('click',function(){
+  playTone(659,0.12,'triangle',0.13); openSavePanel();
+});
+document.getElementById('saveBackBtn').addEventListener('click',function(){ showOverlay('menuOverlay'); });
+document.getElementById('saveManualBtn').addEventListener('click',function(){
+  ensureAudio();
+  var slot=readManualSlot();
+  if(slot) askConfirm('save','⚠️ Ai deja un save manual din '+fmtDate(slot.savedAt)+
+    ' (scor maxim '+(slot.score||0)+'). Îl suprascrii cu progresul de acum?');
+  else doManualSave();
+});
+document.getElementById('loadManualBtn').addEventListener('click',function(){
+  ensureAudio();
+  var slot=readManualSlot();
+  if(!slot){ showToast('Nu ai niciun save manual încă 💾',true); return; }
+  askConfirm('load','📂 Încarci save-ul din '+fmtDate(slot.savedAt)+
+    '? Progresul curent va fi înlocuit cu cel salvat.');
+});
+document.getElementById('deleteManualBtn').addEventListener('click',function(){
+  ensureAudio();
+  var slot=readManualSlot();
+  if(slot) askConfirm('delete','🗑️ Ștergi save-ul manual din '+fmtDate(slot.savedAt)+'? Autosave-ul rămâne neatins.');
+});
+document.getElementById('saveConfirmYesBtn').addEventListener('click',function(){
+  ensureAudio();
+  var action=pendingConfirm;
+  document.getElementById('saveConfirmBox').hidden=true;
+  pendingConfirm=null;
+  if(action==='save') doManualSave();
+  else if(action==='load') doManualLoad();
+  else if(action==='delete'){
+    try{ window.localStorage.removeItem(MANUAL_KEY); }catch(e){}
+    renderSavePanel(); showToast('🗑️ Save manual șters.');
+    playTone(440,0.14,'triangle',0.12);
+  }
+});
+document.getElementById('saveConfirmNoBtn').addEventListener('click',function(){
+  document.getElementById('saveConfirmBox').hidden=true;
+  pendingConfirm=null;
+});
+
 /* ---------- game state ---------- */
 var state='idle'; /* idle | playing | ended */
 var score=0,best=0,count=0,timeLeft=60,elapsed=0;
@@ -1127,7 +1707,7 @@ function showToast(text,bad){
 function updateHud(){
   hudScore.textContent=score; hudCount.textContent=count;
   hudGoal.textContent=LEVELS[currentLevel].goal;
-  hudScoreLabel.textContent='Scor · Niv '+(currentLevel+1);
+  hudScoreLabel.textContent='Scor · Niv '+(currentLevel+1)+' '+(mapById[save.map]?mapById[save.map].icon:'');
   hudTime.textContent=Math.max(0,Math.ceil(timeLeft));
   hudTimeBox.className='stat'+(timeLeft<=10&&state==='playing'?' warn':'');
 }
@@ -1136,6 +1716,10 @@ function startGame(){
   var lv=LEVELS[currentLevel];
   score=0; count=0; timeLeft=lv.time+upg('timp')*5; elapsed=0; invincible=0; vy=0;
   runCoins=0; shieldCharges=upg('scut');
+  setMapVisual(save.map);
+  if(save.mapManual){ save.mapManual=false; }
+  save.character=selectedIsDad?'tati':'sera';
+  persist();
   setDishCount(lv.dishes);
   dad.visible=true; sera.visible=true;
   player=selectedIsDad?dad:sera; companion=selectedIsDad?sera:dad; activeIsDad=selectedIsDad;
@@ -1146,11 +1730,11 @@ function startGame(){
   updateSwapBtn();
   items.forEach(function(it){ var p=randomPos(3.5); it.mesh.position.set(p.x,1,p.z); it.mesh.visible=true; });
   dishes.forEach(function(d){ var p=randomPos(7); d.mesh.position.set(p.x,0.55,p.z); });
-  ['menuOverlay','levelOverlay','shopOverlay','selectOverlay','optionsOverlay','aboutOverlay','installOverlay','exitOverlay','endOverlay'].forEach(function(id){
+  ['menuOverlay','levelOverlay','shopOverlay','skinsOverlay','mapsOverlay','saveOverlay','selectOverlay','optionsOverlay','aboutOverlay','installOverlay','exitOverlay','endOverlay'].forEach(function(id){
     document.getElementById(id).hidden=true; });
   document.getElementById('touchControls').hidden=false;
   state='playing'; updateHud();
-  showToast('Nivelul '+(currentLevel+1)+': '+lv.name+' — țintă '+lv.goal+'!');
+  showToast(mapById[save.map].icon+' Nivelul '+(currentLevel+1)+': '+lv.name+' — țintă '+lv.goal+'!');
   if(musicOn) startMusic();
   playTone(659,0.14,'triangle',0.15); playTone(988,0.18,'triangle',0.15,0.1);
 }
@@ -1331,13 +1915,14 @@ function stopMusic(){
 }
 
 /* ---------- menu / character select / options / exit ---------- */
-var OVERLAYS=['menuOverlay','levelOverlay','shopOverlay','selectOverlay','optionsOverlay','aboutOverlay','installOverlay','exitOverlay','endOverlay'];
+var OVERLAYS=['menuOverlay','levelOverlay','shopOverlay','skinsOverlay','mapsOverlay','saveOverlay','selectOverlay','optionsOverlay','aboutOverlay','installOverlay','exitOverlay','endOverlay'];
 function showOverlay(id){
   OVERLAYS.forEach(function(o){ document.getElementById(o).hidden=(o!==id); });
   if(id) document.getElementById('touchControls').hidden=true;
 }
 function setChosen(isDad){
   selectedIsDad=isDad;
+  save.character=isDad?'tati':'sera';
   document.getElementById('cardTati').setAttribute('aria-pressed',String(isDad));
   document.getElementById('cardSera').setAttribute('aria-pressed',String(!isDad));
   if(activeIsDad!==isDad) swapCharacter();
@@ -1375,10 +1960,10 @@ document.getElementById('endShopBtn').addEventListener('click',function(){
 document.getElementById('endNextBtn').addEventListener('click',function(){
   ensureAudio();
   if(currentLevel<LEVELS.length-1) currentLevel++;
+  save.map=LEVELS[currentLevel].map; save.mapManual=false;
+  setMapVisual(save.map); persist();
   renderLevels(); updateHud();
-  var lv=LEVELS[currentLevel];
-  document.getElementById('selectLevelInfo').innerHTML=
-    'Nivelul '+(currentLevel+1)+': <b>'+lv.name+'</b> — fă cel puțin <b>'+lv.goal+' puncte</b> în '+(lv.time+upg('timp')*5)+' secunde.';
+  document.getElementById('selectLevelInfo').innerHTML=levelInfoHtml(currentLevel);
   state='idle'; showOverlay('selectOverlay');
 });
 document.getElementById('menuOptionsBtn').addEventListener('click',function(){
@@ -1722,8 +2307,15 @@ function loop(){
 }
 best=save.best||0;
 applyAccessories();
+applySkins();
+if(!save.mapManual) save.map=LEVELS[currentLevel].map;
+setMapVisual(save.map);
+setChosen(save.character!=='sera');
 renderLevels();
 renderShop();
+renderSkins();
+renderMaps();
+renderSavePanel();
 updateCoinsUI();
 updateHud();
 loop();
